@@ -156,22 +156,29 @@ export default function App() {
             <h2 className="page-title">Dzikir Pagi & Sore</h2>
             
             {/* Tombol Audio Dzikir */}
-            <div style={{ display: 'flex', gap: '12px', justifyContent: 'center', marginBottom: '24px' }}>
-              <button 
-                onClick={() => toggleDzikir('pagi')} 
-                className={`btn-retry ${playingDzikir === 'pagi' ? 'playing' : ''}`}
-                style={{ fontSize: '13px', display: 'flex', alignItems: 'center', gap: '8px' }}
+            <div className="dzikir-audio-deck">
+              <button
+                type="button"
+                onClick={() => toggleDzikir('pagi')}
+                className={`dzikir-audio-btn ${playingDzikir === 'pagi' ? 'playing' : ''}`}
               >
-                <span>{playingDzikir === 'pagi' ? '⏹' : '⏺'}</span>
-                Dzikir Pagi (Audio)
+                <span className="audio-indicator" aria-hidden="true">
+                  <span /><span /><span />
+                </span>
+                <span>Dzikir Pagi (Audio)</span>
+                <span className="audio-status">{playingDzikir === 'pagi' ? 'STOP' : 'PLAY'}</span>
               </button>
-              <button 
-                onClick={() => toggleDzikir('petang')} 
-                className={`btn-retry ${playingDzikir === 'petang' ? 'playing' : ''}`}
-                style={{ fontSize: '13px', display: 'flex', alignItems: 'center', gap: '8px' }}
+            
+              <button
+                type="button"
+                onClick={() => toggleDzikir('petang')}
+                className={`dzikir-audio-btn ${playingDzikir === 'petang' ? 'playing' : ''}`}
               >
-                <span>{playingDzikir === 'petang' ? '⏹' : '⏺'}</span>
-                Dzikir Petang (Audio)
+                <span className="audio-indicator" aria-hidden="true">
+                  <span /><span /><span />
+                </span>
+                <span>Dzikir Petang (Audio)</span>
+                <span className="audio-status">{playingDzikir === 'petang' ? 'STOP' : 'PLAY'}</span>
               </button>
             </div>
 
