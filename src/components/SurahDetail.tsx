@@ -15,81 +15,9 @@ export function SurahDetail({ nomor, onSelectSurah }: SurahDetailProps) {
   const [tafsirMap, setTafsirMap] = useState>(new Map());
   const [expandedTafsir, setExpandedTafsir] = useState<number | null>(null);
 
-  // Menggunakan elemen HTML audio yang tersembunyi
+  // Menggunakan elemen HTML audio yang tersembunyi 
   const audioEl = useRef<HTMLAudioElement | null>(null);
   const [playingAyah, setPlayingAyah] = useState<number | null>(null);
-  const playingAyahRef = useRef<number | null>(null);
-
-  const stopAudio = useCallback(() => {
-    if (audioEl.current) {
-      audioEl.current.pause();
-      audioEl.current.currentTime = 0;
-    }
-    playingAyahRef.current = null;
-    setPlayingAyah(null);
-  }, []);
-
-  const scrollToAyah = useCallback((ayahNumber: number) => {
-    window.requestAnimationFrame(() => {
-      const el = document.getElementById(`ayah-${ayahNumber}`);
-      el?.scrollIntoView({
-        behavior: 'smooth',
-        block: 'center',
-      });
-    });
-  }, []);
-
-  const startAyahAtIndex = useCallback(
-    (index: number) => {
-      const ayahs = detail?.ayat ?? [];
-      const item = ayahs[index];
-      if (!audioEl.current || !item) {
-        stopAudio();
-        return;
-      }
-
-      const url = item.audio['01']; // Qari Abdullah Al-Juhany
-
-      if (!url) {
-        if (index + 1 < ayahs.length) {
-          startAyahAtIndex(index + 1);
-        } else {
-          stopAudio();
-        }
-        return;
-      }
-
-      audioEl.current.pause();
-      audioEl.current.src = url;
-      playingAyahRef.current = item.nomorAyat;
-      setPlayingAyah(item.nomorAyat);
-      scrollToAyah(item.nomorAyat);
-
-      audioEl.current.play().catch(() => {
-        stopAudio();
-      });
-    },
-    [detail, stopAudio, scrollToAyah]
-  );
-
-  const handleAudioEnded = useCallback(() => {
-    const ayahs = detail?.ayat ?? [];
-    const currentNomor = playingAyahRef.current;
-
-    if (currentNomor === null || ayahs.length === 0) {
-      stopAudio();
-      return;
-    }
-
-    const currentIndex = ayahs.findIndex((a) => a.nomorAyat === currentNomor);
-    const nextIndex = currentIndex + 1;
-
-    if (currentIndex !== -1 && nextIndex < ayahs.length) {
-      startAyahAtIndex(nextIndex);
-    } else {
-      stopAudio();
-    }
-  }, [detail, startAyahAtIndex, stopAudio]);
 
   useEffect(() => {
     let cancelled = false;
@@ -98,7 +26,7 @@ export function SurahDetail({ nomor, onSelectSurah }: SurahDetailProps) {
       try {
         setLoading(true);
         setError(null);
-        stopAudio();
+        setPlayingAyah(null);
         setExpandedTafsir(null);
         setTafsirMap(new Map());
 
@@ -131,27 +59,37 @@ export function SurahDetail({ nomor, onSelectSurah }: SurahDetailProps) {
 
     return () => {
       cancelled = true;
-      stopAudio();
       if (audioEl.current) {
+        audioEl.current.pause();
         audioEl.current.src = '';
       }
     };
-  }, [nomor, stopAudio]);
+  }, [nomor]);
 
   const playAyah = useCallback(
-    (ayahNumber: number, _audioUrl: string) => {
-      if (playingAyahRef.current === ayahNumber) {
-        stopAudio();
+    (ayahNumber: number, audioUrl: string) => {
+      if (!audioEl.current) return;
+
+      if (playingAyah === ayahNumber) {
+        audioEl.current.pause();
+        setPlayingAyah(null);
         return;
       }
 
-      const ayahs = detail?.ayat ?? [];
-      const startIndex = ayahs.findIndex((a) => a.nomorAyat === ayahNumber);
-      if (startIndex !== -1) {
-        startAyahAtIndex(startIndex);
-      }
+      audioEl.current.src = audioUrl;
+      setPlayingAyah(ayahNumber);
+
+      audioEl.current.play().catch(() => {
+        setPlayingAyah(null);
+      });
+
+      const handleEnded = () => {
+        setPlayingAyah(null);
+        audioEl.current?.removeEventListener('ended', handleEnded);
+      };
+      audioEl.current.addEventListener('ended', handleEnded);
     },
-    [detail, startAyahAtIndex, stopAudio]
+    [playingAyah]
   );
 
   const toggleTafsir = useCallback((ayahNumber: number) => {
@@ -199,13 +137,7 @@ export function SurahDetail({ nomor, onSelectSurah }: SurahDetailProps) {
   return (
     <>
       {/* Elemen audio tersembunyi untuk stabilitas HP */}
-      <audio
-        ref={audioEl}
-        preload="auto"
-        onEnded={handleAudioEnded}
-        onError={stopAudio}
-        style={{ display: 'none' }}
-      />
+      <audio ref={audioEl} preload="auto" style={{ display: 'none' }} />
 
       {/* Header surah */}
       <div className="surah-detail-header">
@@ -227,19 +159,18 @@ export function SurahDetail({ nomor, onSelectSurah }: SurahDetailProps) {
 
       {/* Daftar ayat */}
       {(detail.ayat || []).map((ayah) => (
-        <div key={ayah.nomorAyat} id={`ayah-${ayah.nomorAyat}`}>
-          <AyatCard
-            ayah={ayah}
-            isPlaying={playingAyah === ayah.nomorAyat}
-            onPlay={() => {
-              const url = ayah.audio['01']; // Qari Abdullah Al-Juhany
-              if (url) playAyah(ayah.nomorAyat, url);
-            }}
-            tafsirText={tafsirMap.get(ayah.nomorAyat)}
-            isTafsirOpen={expandedTafsir === ayah.nomorAyat}
-            onToggleTafsir={() => toggleTafsir(ayah.nomorAyat)}
-          />
-        </div>
+        <AyatCard
+          key={ayah.nomorAyat}
+          ayah={ayah}
+          isPlaying={playingAyah === ayah.nomorAyat}
+          onPlay={() => {
+            const url = ayah.audio['01']; // Qari Abdullah Al-Juhany
+            if (url) playAyah(ayah.nomorAyat, url);
+          }}
+          tafsirText={tafsirMap.get(ayah.nomorAyat)}
+          isTafsirOpen={expandedTafsir === ayah.nomorAyat}
+          onToggleTafsir={() => toggleTafsir(ayah.nomorAyat)}
+        />
       ))}
 
       {/* Navigasi */}
