@@ -42,13 +42,13 @@ export function SurahDetail({ nomor, onSelectSurah }: SurahDetailProps) {
   const startAyahAtIndex = useCallback(
     (index: number) => {
       const ayahs = detail?.ayat ?? [];
-      if (!audioEl.current || index < 0 || index >= ayahs.length) {
+      const item = ayahs[index];
+      if (!audioEl.current || !item) {
         stopAudio();
         return;
       }
 
-      const target = ayahs[index];
-      const url = target.audio['01']; // Qari Abdullah Al-Juhany
+      const url = item.audio['01']; // Qari Abdullah Al-Juhany
 
       if (!url) {
         if (index + 1 < ayahs.length) {
@@ -61,9 +61,9 @@ export function SurahDetail({ nomor, onSelectSurah }: SurahDetailProps) {
 
       audioEl.current.pause();
       audioEl.current.src = url;
-      playingAyahRef.current = target.nomorAyat;
-      setPlayingAyah(target.nomorAyat);
-      scrollToAyah(target.nomorAyat);
+      playingAyahRef.current = item.nomorAyat;
+      setPlayingAyah(item.nomorAyat);
+      scrollToAyah(item.nomorAyat);
 
       audioEl.current.play().catch(() => {
         stopAudio();
