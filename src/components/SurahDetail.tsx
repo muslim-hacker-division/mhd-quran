@@ -15,7 +15,7 @@ export function SurahDetail({ nomor, onSelectSurah }: SurahDetailProps) {
   const [tafsirMap, setTafsirMap] = useState>(new Map());
   const [expandedTafsir, setExpandedTafsir] = useState<number | null>(null);
 
-  // Menggunakan elemen HTML audio yang tersembunyi 
+  // Menggunakan elemen HTML audio yang tersembunyi
   const audioEl = useRef<HTMLAudioElement | null>(null);
   const [playingAyah, setPlayingAyah] = useState<number | null>(null);
 
