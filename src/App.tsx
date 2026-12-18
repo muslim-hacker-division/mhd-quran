@@ -52,6 +52,11 @@ export default function App() {
     };
   }, []);
 
+  const stopDzikir = useCallback(() => {
+    dzikirAudioRef.current?.pause();
+    setPlayingDzikir(null);
+  }, []);
+
   const toggleTheme = useCallback(() => { setIsLightMode((prev) => !prev); }, []);
 
   const toggleDzikir = useCallback((type: 'pagi' | 'petang') => {
@@ -75,19 +80,24 @@ export default function App() {
   };
 
   const handleNavigate = useCallback((page: 'quran' | 'doa' | 'dzikir') => {
+    stopDzikir();
     if (page === 'quran') setView({ type: 'quran-list' });
-    if (page === 'doa') { setView({ type: 'doa' }); setSearchDoa(''); setPlayingDzikir(null); dzikirAudioRef.current?.pause(); }
-    if (page === 'dzikir') { setView({ type: 'dzikir' }); setPlayingDzikir(null); dzikirAudioRef.current?.pause(); }
+    if (page === 'doa') { setView({ type: 'doa' }); setSearchDoa(''); }
+    if (page === 'dzikir') setView({ type: 'dzikir' });
     window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, []);
+  }, [stopDzikir]);
 
-  const openSurah = useCallback((nomor: number) => { setView({ type: 'quran-detail', surahNumber: nomor }); window.scrollTo({ top: 0, behavior: 'smooth' }); }, []);
+  const openSurah = useCallback((nomor: number) => {
+    stopDzikir();
+    setView({ type: 'quran-detail', surahNumber: nomor });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, [stopDzikir]);
 
   const goBack = useCallback(() => {
-    if (view.type === 'quran-detail') setView({ type: 'quran-list' });
-    else setView({ type: 'quran-list' });
+    stopDzikir();
+    setView({ type: 'quran-list' });
     window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, [view.type]);
+  }, [stopDzikir]);
 
   const dzikirData = activeTab === 'pagi' ? pagi : sore;
 
@@ -187,9 +197,6 @@ export default function App() {
               <button className={`tab-btn ${activeTab === 'sore' ? 'active' : ''}`} onClick={() => setActiveTab('sore')}>🌙 Sore</button>
             </div>
             
-            {/* Elemen Audio Tersembunyi */}
-            <audio ref={dzikirAudioRef} preload="none" style={{ display: 'none' }} />
-
             {dzikirData.mukaddimah && (
               <div style={{ textAlign: 'center', marginBottom: '32px' }}>
                 <div className="content-card-arab" style={{ display: 'inline-block', border: 'none', padding: 0, marginBottom: '8px' }}>{dzikirData.mukaddimah.teks_arab}</div>
@@ -223,6 +230,10 @@ export default function App() {
         )}
 
       </main>
+
+      {/* Audio dzikir tersembunyi: selalu ada di DOM agar bisa dihentikan dari halaman mana pun */}
+      <audio ref={dzikirAudioRef} preload="none" onEnded={() => setPlayingDzikir(null)} style={{ display: 'none' }} />
+
       <Footer />
     </div>
   );
