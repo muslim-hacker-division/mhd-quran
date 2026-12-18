@@ -12,7 +12,7 @@ export function SurahDetail({ nomor, onSelectSurah }: SurahDetailProps) {
   const [detail, setDetail] = useState<SurahDetailType | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [tafsirMap, setTafsirMap] = useState>(new Map());
+  const [tafsirMap, setTafsirMap] = useState<Map<number, string>>(new Map());
   const [expandedTafsir, setExpandedTafsir] = useState<number | null>(null);
 
   // Menggunakan elemen HTML audio yang tersembunyi
@@ -82,12 +82,6 @@ export function SurahDetail({ nomor, onSelectSurah }: SurahDetailProps) {
       audioEl.current.play().catch(() => {
         setPlayingAyah(null);
       });
-
-      const handleEnded = () => {
-        setPlayingAyah(null);
-        audioEl.current?.removeEventListener('ended', handleEnded);
-      };
-      audioEl.current.addEventListener('ended', handleEnded);
     },
     [playingAyah]
   );
@@ -137,7 +131,7 @@ export function SurahDetail({ nomor, onSelectSurah }: SurahDetailProps) {
   return (
     <>
       {/* Elemen audio tersembunyi untuk stabilitas HP */}
-      <audio ref={audioEl} preload="auto" style={{ display: 'none' }} />
+      <audio ref={audioEl} preload="auto" onEnded={() => setPlayingAyah(null)} style={{ display: 'none' }} />
 
       {/* Header surah */}
       <div className="surah-detail-header">
