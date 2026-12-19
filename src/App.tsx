@@ -5,6 +5,7 @@ import { Header } from './components/Header';
 import { SurahList } from './components/SurahList';
 import { SurahDetail } from './components/SurahDetail';
 import { Footer } from './components/Footer';
+import { InfoButton } from './components/InfoButton';
 
 // Import JSON
 import doaData from './doa_harian.json';
@@ -235,6 +236,7 @@ export default function App() {
       <audio ref={dzikirAudioRef} preload="none" onEnded={() => setPlayingDzikir(null)} style={{ display: 'none' }} />
 
       <Footer />
+      <InfoButton />
     </div>
   );
 }
