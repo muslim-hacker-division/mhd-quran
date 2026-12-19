@@ -3,6 +3,11 @@ import type { SurahDetail as SurahDetailType, TafsirAyat } from '../types';
 import { fetchSurahDetail, fetchTafsir } from '../api';
 import { AyatCard } from './AyatCard';
 
+/**
+ * Pilihan qari: '01' sampai '05' (urutan sesuai data audio dari API equran.id).
+ */
+const QARI_ID = '02';
+
 interface SurahDetailProps {
   nomor: number;
   onSelectSurah: (nomor: number) => void;
@@ -150,7 +155,7 @@ export function SurahDetail({ nomor, onSelectSurah }: SurahDetailProps) {
     }
     const idx = ayatList.findIndex((a) => a.nomorAyat === playingAyah);
     const next = idx >= 0 ? ayatList[idx + 1] : undefined;
-    const url = next?.audio['01'];
+    const url = next?.audio[QARI_ID];
     if (next && url) {
       playAyah(next.nomorAyat, url, true);
     } else {
@@ -166,7 +171,7 @@ export function SurahDetail({ nomor, onSelectSurah }: SurahDetailProps) {
       return;
     }
     const first = ayatList[0];
-    const url = first?.audio['01'];
+    const url = first?.audio[QARI_ID];
     if (first && url) {
       setAutoPlay(true);
       playAyah(first.nomorAyat, url, true);
@@ -238,7 +243,7 @@ export function SurahDetail({ nomor, onSelectSurah }: SurahDetailProps) {
           ayah={ayah}
           isPlaying={playingAyah === ayah.nomorAyat}
           onPlay={() => {
-            const url = ayah.audio['01']; // Qari Abdullah Al-Juhany
+            const url = ayah.audio[QARI_ID];
             if (url) playAyah(ayah.nomorAyat, url);
           }}
           tafsirText={tafsirMap.get(ayah.nomorAyat)}
