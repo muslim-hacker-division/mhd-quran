@@ -19,7 +19,7 @@ export const AyatCard = memo(function AyatCard({
   onToggleTafsir,
 }: AyatCardProps) {
   return (
-    <article className="ayah-card">
+    <article id={`ayah-${ayah.nomorAyat}`} className={`ayah-card ${isPlaying ? 'ayah-active' : ''}`}>
       {/* Baris atas: nomor & tombol aksi */}
       <div className="ayah-header">
         <div className="ayah-number">{ayah.nomorAyat}</div>
