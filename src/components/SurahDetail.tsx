@@ -18,6 +18,8 @@ export function SurahDetail({ nomor, onSelectSurah }: SurahDetailProps) {
   // Menggunakan elemen HTML audio yang tersembunyi
   const audioEl = useRef<HTMLAudioElement | null>(null);
   const [playingAyah, setPlayingAyah] = useState<number | null>(null);
+  const [autoPlay, setAutoPlay] = useState(true); // lanjut otomatis ke ayat berikutnya
+  const followRef = useRef(false); // true = layar ikut menggulir ke ayat yang diputar
 
   useEffect(() => {
     let cancelled = false;
@@ -67,7 +69,7 @@ export function SurahDetail({ nomor, onSelectSurah }: SurahDetailProps) {
   }, [nomor]);
 
   const playAyah = useCallback(
-    (ayahNumber: number, audioUrl: string) => {
+    (ayahNumber: number, audioUrl: string, follow = false) => {
       if (!audioEl.current) return;
 
       if (playingAyah === ayahNumber) {
@@ -76,15 +78,26 @@ export function SurahDetail({ nomor, onSelectSurah }: SurahDetailProps) {
         return;
       }
 
+      followRef.current = follow;
       audioEl.current.src = audioUrl;
       setPlayingAyah(ayahNumber);
 
-      audioEl.current.play().catch(() => {
+      audioEl.current.play().catch((err: unknown) => {
+        // AbortError = diganti ke ayat lain saat masih memuat; itu bukan kegagalan
+        if (err instanceof DOMException && err.name === 'AbortError') return;
         setPlayingAyah(null);
       });
     },
     [playingAyah]
   );
+
+  // Gulir otomatis ke ayat yang sedang dibacakan
+  useEffect(() => {
+    if (playingAyah === null || !followRef.current) return;
+    document
+      .getElementById(`ayah-${playingAyah}`)
+      ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }, [playingAyah]);
 
   const toggleTafsir = useCallback((ayahNumber: number) => {
     setExpandedTafsir((prev) => (prev === ayahNumber ? null : ayahNumber));
@@ -127,11 +140,49 @@ export function SurahDetail({ nomor, onSelectSurah }: SurahDetailProps) {
   }
 
   const isMakkiyah = detail.tempatTurun === 'Mekah';
+  const ayatList = detail.ayat || [];
+
+  // Saat satu ayat selesai: lanjut ke ayat berikutnya (jika dinyalakan)
+  const handleEnded = () => {
+    if (playingAyah === null || !autoPlay) {
+      setPlayingAyah(null);
+      return;
+    }
+    const idx = ayatList.findIndex((a) => a.nomorAyat === playingAyah);
+    const next = idx >= 0 ? ayatList[idx + 1] : undefined;
+    const url = next?.audio['01'];
+    if (next && url) {
+      playAyah(next.nomorAyat, url, true);
+    } else {
+      setPlayingAyah(null); // sudah ayat terakhir
+    }
+  };
+
+  // Tombol "Putar Surah" / "Hentikan"
+  const handlePlayAll = () => {
+    if (playingAyah !== null) {
+      audioEl.current?.pause();
+      setPlayingAyah(null);
+      return;
+    }
+    const first = ayatList[0];
+    const url = first?.audio['01'];
+    if (first && url) {
+      setAutoPlay(true);
+      playAyah(first.nomorAyat, url, true);
+    }
+  };
 
   return (
     <>
       {/* Elemen audio tersembunyi untuk stabilitas HP */}
-      <audio ref={audioEl} preload="auto" onEnded={() => setPlayingAyah(null)} style={{ display: 'none' }} />
+      <audio
+        ref={audioEl}
+        preload="auto"
+        onEnded={handleEnded}
+        onError={() => setPlayingAyah(null)}
+        style={{ display: 'none' }}
+      />
 
       {/* Header surah */}
       <div className="surah-detail-header">
@@ -146,13 +197,42 @@ export function SurahDetail({ nomor, onSelectSurah }: SurahDetailProps) {
         </div>
       </div>
 
+      {/* Pemutar surah */}
+      <div className="surah-player">
+        <button
+          className={`player-btn ${playingAyah !== null ? 'active' : ''}`}
+          onClick={handlePlayAll}
+          aria-label={playingAyah !== null ? 'Hentikan audio' : 'Putar seluruh surah'}
+        >
+          {playingAyah !== null ? (
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <rect x="6" y="4" width="4" height="16" rx="1" />
+              <rect x="14" y="4" width="4" height="16" rx="1" />
+            </svg>
+          ) : (
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M8 5v14l11-7z" />
+            </svg>
+          )}
+          {playingAyah !== null ? 'Hentikan' : 'Putar Surah'}
+        </button>
+        <label className="player-toggle">
+          <input
+            type="checkbox"
+            checked={autoPlay}
+            onChange={(e) => setAutoPlay(e.target.checked)}
+          />
+          <span>Lanjut otomatis</span>
+        </label>
+      </div>
+
       {/* Bismillah */}
       {detail.nomor !== 9 && detail.nomor !== 1 && (
         <div className="bismillah">بِسْمِ اللَّهِ الرَّحْمَـٰنِ الرَّحِيمِ</div>
       )}
 
       {/* Daftar ayat */}
-      {(detail.ayat || []).map((ayah) => (
+      {ayatList.map((ayah) => (
         <AyatCard
           key={ayah.nomorAyat}
           ayah={ayah}
