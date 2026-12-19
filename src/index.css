@@ -1395,6 +1395,202 @@ body::after {
   animation-delay: 0.35s;
 }
 
+/* ========== TOMBOL & PANEL INFO ========== */
+.info-fab {
+  position: fixed;
+  right: 18px;
+  bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+  z-index: 90;
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 1px solid var(--accent);
+  background: var(--bg-card);
+  color: var(--accent);
+  cursor: pointer;
+  box-shadow: 0 6px 24px var(--accent-glow-md);
+  transition: var(--transition);
+}
+
+.info-fab:hover,
+.info-fab[aria-expanded='true'] {
+  background: var(--accent);
+  color: var(--bg);
+  transform: translateY(-2px);
+}
+
+.info-fab svg {
+  width: 24px;
+  height: 24px;
+}
+
+.info-fab-dot {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--danger);
+  border: 2px solid var(--bg);
+  animation: infoPulse 1.8s ease-out infinite;
+}
+
+@keyframes infoPulse {
+  0% { box-shadow: 0 0 0 0 rgba(255, 68, 102, 0.6); }
+  70% { box-shadow: 0 0 0 10px rgba(255, 68, 102, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(255, 68, 102, 0); }
+}
+
+.info-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 110;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  padding: 16px 16px calc(80px + env(safe-area-inset-bottom, 0px));
+  background: rgba(0, 0, 0, 0.45);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+  animation: infoFade 0.2s ease;
+}
+
+.info-panel {
+  position: relative;
+  width: min(380px, 100%);
+  max-height: calc(100vh - 130px);
+  overflow-y: auto;
+  padding: 24px 20px 18px;
+  background: var(--bg-card);
+  color: var(--text);
+  font-family: var(--font-ui);
+  border: 1px solid var(--border-glow);
+  border-radius: 16px;
+  box-shadow: 0 18px 60px rgba(0, 0, 0, 0.45), 0 0 30px var(--accent-glow);
+  animation: infoRise 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.info-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.info-close:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.info-close svg {
+  width: 16px;
+  height: 16px;
+}
+
+.info-badge {
+  display: inline-block;
+  padding: 4px 12px;
+  margin-bottom: 12px;
+  border-radius: 999px;
+  background: var(--accent-glow-md);
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.info-title {
+  margin: 0 36px 10px 0;
+  font-family: var(--font-display);
+  font-size: 17px;
+  line-height: 1.35;
+  color: var(--text);
+}
+
+.info-body {
+  margin: 0 0 14px;
+  font-size: 14px;
+  line-height: 1.65;
+  color: var(--text-secondary);
+}
+
+.info-tip {
+  padding: 12px 14px;
+  margin-bottom: 16px;
+  border-left: 3px solid var(--accent);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  background: var(--accent-glow);
+}
+
+.info-tip strong {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 13px;
+  color: var(--text);
+}
+
+.info-tip p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+
+.info-contact {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.info-contact a {
+  color: var(--accent);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  word-break: break-all;
+}
+
+.info-contact a:hover {
+  text-decoration: underline;
+}
+
+@keyframes infoFade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes infoRise {
+  from { opacity: 0; transform: translateY(14px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .info-fab-dot,
+  .info-overlay,
+  .info-panel {
+    animation: none;
+  }
+}
+
 @keyframes eqBounce {
   0%, 100% {
     height: 4px;
