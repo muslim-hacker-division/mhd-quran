@@ -1420,3 +1420,70 @@ body::after {
     justify-content: center;
   }
 }
+
+/* ========== PEMUTAR SURAH & SOROTAN AYAT ========== */
+.ayah-card.ayah-active {
+  border-color: var(--accent);
+  background:
+    linear-gradient(var(--accent-glow-md), var(--accent-glow-md)),
+    var(--bg-card);
+  box-shadow: 0 0 0 1px var(--accent), 0 0 28px var(--accent-glow-md);
+}
+
+.surah-player {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 0 0 18px;
+  padding: 12px 16px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.player-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 18px;
+  border-radius: 999px;
+  border: 1px solid var(--accent);
+  background: var(--accent-glow);
+  color: var(--accent);
+  font-family: var(--font-ui);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.player-btn:hover,
+.player-btn.active {
+  background: var(--accent);
+  color: var(--bg);
+}
+
+.player-btn svg {
+  width: 16px;
+  height: 16px;
+}
+
+.player-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-ui);
+  font-size: 14px;
+  color: var(--text-secondary);
+  cursor: pointer;
+  user-select: none;
+}
+
+.player-toggle input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
