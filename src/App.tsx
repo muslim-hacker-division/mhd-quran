@@ -13,7 +13,7 @@ import pagiDataRaw from './dzikir_pagi_up.json';
 import soreDataRaw from './dzikir_petang_up.json';
 
 // Types Sementara
-interface DoaItem { nama: string; arab: string; latin: string; terjemahan: string; sumber: string; }
+interface DoaItem { nama: string; arab: string; latin: string; terjemahan: string; sumber: string; kategori: string; }
 interface DzikirItemUnified { nomor: number; nama: string; judul?: string; arab: string; arti: string; terjemah?: string; faedah?: string; keterangan?: string; ketentuan_baca?: string; surat?: Array<{ nama: string; arab: string; terjemah: string }>; pahala_berlimpah?: string; }
 interface DzikirFullFormat { judul: string; mukaddimah: { teks_arab: string; arti: string }; dzikir: DzikirItemUnified[]; catatan_kaki: string; }
 type DzikirRaw = DzikirFullFormat | DzikirItemUnified[];
@@ -24,6 +24,17 @@ function normalizeData(raw: DzikirRaw) {
 }
 
 const doaList = doaData as DoaItem[];
+
+// Urutan kelompok doa. Nama harus sama persis dengan isi "kategori" di doa_harian.json
+const KATEGORI_DOA = [
+  'Sehari-hari',
+  'Kebaikan Dunia & Akhirat',
+  'Ilmu, Petunjuk & Rezeki',
+  'Ampunan & Taubat',
+  'Perlindungan',
+  'Musibah & Sakit',
+  'Keluarga',
+];
 const pagi = normalizeData(pagiDataRaw as DzikirRaw);
 const sore = normalizeData(soreDataRaw as DzikirRaw);
 
@@ -36,6 +47,7 @@ export default function App() {
   const [error, setError] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<'pagi' | 'sore'>('pagi');
   const [searchDoa, setSearchDoa] = useState('');
+  const [kategoriDoa, setKategoriDoa] = useState('Semua');
   const [isLightMode, setIsLightMode] = useState(false);
 
   // Audio Dzikir
@@ -83,7 +95,7 @@ export default function App() {
   const handleNavigate = useCallback((page: 'quran' | 'doa' | 'dzikir') => {
     stopDzikir();
     if (page === 'quran') setView({ type: 'quran-list' });
-    if (page === 'doa') { setView({ type: 'doa' }); setSearchDoa(''); }
+    if (page === 'doa') { setView({ type: 'doa' }); setSearchDoa(''); setKategoriDoa('Semua'); }
     if (page === 'dzikir') setView({ type: 'dzikir' });
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, [stopDzikir]);
@@ -103,10 +115,22 @@ export default function App() {
   const dzikirData = activeTab === 'pagi' ? pagi : sore;
 
   const filteredDoa = useMemo(() => {
-    if (!searchDoa.trim()) return doaList;
-    const q = searchDoa.toLowerCase();
-    return doaList.filter((d) => d.nama.toLowerCase().includes(q) || d.latin.toLowerCase().includes(q) || d.terjemahan.toLowerCase().includes(q));
-  }, [searchDoa]);
+    const q = searchDoa.trim().toLowerCase();
+    return doaList.filter((d) => {
+      if (kategoriDoa !== 'Semua' && d.kategori !== kategoriDoa) return false;
+      if (!q) return true;
+      return d.nama.toLowerCase().includes(q) || d.latin.toLowerCase().includes(q) || d.terjemahan.toLowerCase().includes(q);
+    });
+  }, [searchDoa, kategoriDoa]);
+
+  // Kelompokkan hasil sesuai urutan KATEGORI_DOA
+  const doaPerKategori = useMemo(
+    () =>
+      KATEGORI_DOA.map((nama) => ({ nama, items: filteredDoa.filter((d) => d.kategori === nama) })).filter(
+        (g) => g.items.length > 0
+      ),
+    [filteredDoa]
+  );
 
   return (
     <div className={`app ${isLightMode ? 'light-mode' : ''}`}>
@@ -140,23 +164,43 @@ export default function App() {
         {view.type === 'doa' && (
           <div className="content-list">
             <h2 className="page-title">Doa Harian</h2>
-            <div className="search-container" style={{ marginBottom: '32px' }}>
+            <div className="search-container" style={{ marginBottom: '16px' }}>
               <input type="text" className="search-input" placeholder="Cari doa..." value={searchDoa} onChange={(e) => setSearchDoa(e.target.value)} />
               <svg className="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="20" height="20" aria-hidden="true">
                 <circle cx="11" cy="11" r="8" /><path d="M21 21l-4.35-4.35" />
               </svg>
             </div>
+            <div className="doa-chips" aria-label="Kelompok doa">
+              {['Semua', ...KATEGORI_DOA].map((k) => (
+                <button
+                  key={k}
+                  className={`doa-chip ${kategoriDoa === k ? 'active' : ''}`}
+                  aria-pressed={kategoriDoa === k}
+                  onClick={() => setKategoriDoa(k)}
+                >
+                  {k}
+                </button>
+              ))}
+            </div>
             {filteredDoa.length === 0 ? (
               <div className="empty-state"><p>Tidak ditemukan doa untuk "{searchDoa}"</p></div>
             ) : (
-              filteredDoa.map((doa, i) => (
-                <article key={i} className="content-card">
-                  <h3 className="content-card-title">{doa.nama}</h3>
-                  <div className="content-card-arab">{doa.arab}</div>
-                  <div className="content-card-latin">{doa.latin}</div>
-                  <div className="content-card-translation">{doa.terjemahan}</div>
-                  <div className="content-card-source">📚 {doa.sumber}</div>
-                </article>
+              doaPerKategori.map((g) => (
+                <section key={g.nama} className="doa-group">
+                  <h3 className="doa-group-title">
+                    {g.nama}
+                    <span className="doa-group-count">{g.items.length}</span>
+                  </h3>
+                  {g.items.map((doa, i) => (
+                    <article key={`${g.nama}-${i}`} className="content-card">
+                      <h3 className="content-card-title">{doa.nama}</h3>
+                      <div className="content-card-arab">{doa.arab}</div>
+                      <div className="content-card-latin">{doa.latin}</div>
+                      <div className="content-card-translation">{doa.terjemahan}</div>
+                      <div className="content-card-source">📚 {doa.sumber}</div>
+                    </article>
+                  ))}
+                </section>
               ))
             )}
           </div>
