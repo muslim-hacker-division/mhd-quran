@@ -6,15 +6,15 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 
 const CONTACT_EMAIL = 'muslim_hacker_division@keemail.me';
 
-const INFO_VERSION = '2026-12-20';
+const INFO_VERSION = '2026-12-29';
 
 // Isi pengumuman
 const ANNOUNCEMENT = {
   badge: 'Fitur Baru',
-  title: 'Putar Otomatis Sampai Akhir Surah',
-  body: 'Ayat kini diputar berurutan secara otomatis dari awal hingga akhir surah. Ayat yang sedang dibacakan disorot dan layar ikut bergulir, jadi kamu bisa menyimak dengan tenang tanpa menekan tombol putar di setiap ayat.',
-  tipTitle: 'Ingin memutar satu ayat saja?',
-  tip: 'Klik kotak centang "Lanjut otomatis" di bagian atas halaman surah hingga kosong. Audio akan berhenti setiap kali satu ayat selesai.',
+  title: 'Doa Kini Lebih Tertata dan Lebih Lengkap',
+  body: 'Kumpulan doa sekarang dikelompokkan sesuai kebutuhan, mulai dari doa sehari-hari, ampunan, perlindungan, hingga doa untuk keluarga. Kami juga menambahkan 10 doa baru yang bersumber dari Al-Qur’an dan hadis sahih.',
+  tipTitle: 'Mencari doa tertentu?',
+  tip: 'Pilih salah satu kelompok di bagian atas halaman Doa untuk menyaring daftar, atau ketik kata kunci di kolom pencarian.',
 };
 
 /* ============================================================ */
